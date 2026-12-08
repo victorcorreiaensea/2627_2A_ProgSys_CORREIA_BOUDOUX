@@ -1,5 +1,8 @@
 #include <unistd.h> // Va permettre d'utiliser la focntion write avec STDOUT_FILENO
 #include <stdio.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+
 
 
 #define TAILLE_TABLEAU 256
@@ -21,17 +24,26 @@ int main(){
     
     // Ici, on lit ce que l'utilisateur a tapé dans le shell, et on le stocke dans tab
     // exemple: je tape "ls", read reçoit "ls\n" donc dans tab, moi je dois ensuite ecrie "ls\0" dans tab 
-    tab[sizeof(tab)-1] = '\0'; // c'est fait 
+    tab[bytesRead] = '\0'; // c'est fait 
 
     write(STDOUT_FILENO, tab, bytesRead); 
     // on affiche ce qu'on tape pour voir si ça marche'
     // avec bytesread pour pas affcihé tout le tab qui lui est pas initialisé et est aléatoire 
 
+    //ON EXECUTE MAINTENANT, POUR EVITER QUE LE SHELL SAUTE IL FAU TUN FILS 
+    pid_t pid = fork(); // pid_t pour le pid au lieu de juste mettre int 
 
+    if (pid == 0){
+        // donc on est dans le fils, et on execite la commande 
+        execlp(tab, tab, (char *)NULL);
+        exit(1);
+    }
 
-
-
-return 0;
+    else{
+        waitpid(pid, NULL, 0);
+        // On attend que fils termine pour garder le shell
+    }
+    return 0;
 
 
 }
