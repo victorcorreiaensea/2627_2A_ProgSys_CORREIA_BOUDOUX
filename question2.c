@@ -15,13 +15,17 @@ int main(){
 // PAs besoin de retour a la ligne, comme dans le shell l'utilisateur tape sur la meme ligne 
 
     char tab[TAILLE_TABLEAU]; // creation du tableau de 256 octets dans lequel l'utilisateur ecrit 
-    read(STDIN_FILENO, tab, sizeof(tab));
+    ssize_t bytesRead = read(STDIN_FILENO, tab, sizeof(tab) - 1);
+    //ssize_t permet de lire le nombre d'octets utilisé qu'il y a dans tab 
+    // ce nombre c'est bytesRead, et sizeof(tab) -1 pour laisser le \n de fin.
+    
     // Ici, on lit ce que l'utilisateur a tapé dans le shell, et on le stocke dans tab
     // exemple: je tape "ls", read reçoit "ls\n" donc dans tab, moi je dois ensuite ecrie "ls\0" dans tab 
     tab[sizeof(tab)-1] = '\0'; // c'est fait 
 
-    write(STDOUT_FILENO, tab, sizeof(tab)); 
+    write(STDOUT_FILENO, tab, bytesRead); 
     // on affiche ce qu'on tape pour voir si ça marche'
+    // avec bytesread pour pas affcihé tout le tab qui lui est pas initialisé et est aléatoire 
 
 
 
