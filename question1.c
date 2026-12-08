@@ -3,9 +3,10 @@
 
 int main(){
     
-    write(1, "Bienvenue dans le Shell ENSEA.\n",sizeof("Bienvenue dans le Shell ENSEA.\n"));
-    write(1, "Pour quitter, tapez 'exit'.\n",sizeof("Pour quitter, tapez 'exit'.\n"));
-    write(1,"enseash %\n",sizeof("enseash %\n"));
+    write(STDOUT_FILENO, "Bienvenue dans le Shell ENSEA.\n",sizeof("Bienvenue dans le Shell ENSEA."));
+    write(STDOUT_FILENO, "Pour quitter, tapez 'exit'.\n",sizeof("Pour quitter, tapez 'exit'."));
+    write(STDOUT_FILENO,"enseash %",sizeof("enseash %"));
 
     return 0;
 }
+
