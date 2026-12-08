@@ -11,10 +11,6 @@ int main(){
     write(STDOUT_FILENO,"enseash %",sizeof("enseash %"));
 // Pas besoin de retour a la ligne, comme dans le shell l'utilisateur tape sur la meme ligne 
 
-    printf("hello");
-    printf("hello");
-   
-
     return 0;
 }
 
