@@ -9,7 +9,11 @@ int main(){
 
     write(STDOUT_FILENO, "Pour quitter, tapez 'exit'.\n",sizeof("Pour quitter, tapez 'exit'."));
     write(STDOUT_FILENO,"enseash %",sizeof("enseash %"));
-// PAs besoin de retour a la ligne, comme dans le shell l'utilisateur tape sur la meme ligne 
+// Pas besoin de retour a la ligne, comme dans le shell l'utilisateur tape sur la meme ligne 
+
+    printf("hello");
+    printf("hello");
+   
 
     return 0;
 }
