@@ -5,6 +5,7 @@
 
 
 
+
 #define TAILLE_TABLEAU 256
 
 int main(){
@@ -26,21 +27,35 @@ int main(){
     // exemple: je tape "ls", read reçoit "ls\n" donc dans tab, moi je dois ensuite ecrie "ls\0" dans tab 
     tab[bytesRead] = '\0'; // c'est fait 
 
+    char *command[10]; // on met la commande dans un pointeur pour pouvoir l'utiliser dans execvp
+    command[0] = tab; // on met le pointeur vers le tableau dans le pointeur de pointeursa
+    command[1] = NULL; // on met NULL à la fin pour indiquer la fin du tableau
+
     write(STDOUT_FILENO, tab, bytesRead); 
     // on affiche ce qu'on tape pour voir si ça marche'
     // avec bytesread pour pas affcihé tout le tab qui lui est pas initialisé et est aléatoire 
+
+    for(int i = 0; i < bytesRead; i++){
+        if(tab[i] == '\n'){
+            tab[i] = '\0'; // on remplace le \n par \0 pour que execvp comprenne bien la commande
+        }
+    }
 
     //ON EXECUTE MAINTENANT, POUR EVITER QUE LE SHELL SAUTE IL FAU TUN FILS 
     pid_t pid = fork(); // pid_t pour le pid au lieu de juste mettre int 
 
     if (pid == 0){
         // donc on est dans le fils, et on execite la commande 
-        execlp(tab, tab, (char *)NULL);
-        exit(1);
+        write(STDOUT_FILENO, "Je suis le fils et je vais executer la commande.\n",sizeof("Je suis le fils et je vais executer la commande."));
+        execvp(command[0], command);
+        write(STDOUT_FILENO, "Erreur lors de l'execution de la commande.\n",sizeof("Erreur lors de l'execution de la commande."));
+        exit(EXIT_FAILURE); // si execvp echoue, on quitte le fils avec EXIT_FAILURE
     }
 
     else{
-        waitpid(pid, NULL, 0);
+        int status;
+        wait(&status); // on attend que le fils termine pour garder le shell
+        //waitpid(pid, NULL, 0);
         // On attend que fils termine pour garder le shell
     }
     return 0;
