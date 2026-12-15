@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <sys/wait.h>
 #include <stdlib.h>
+#include <string.h>
+#include <time.h>
 
 
 
@@ -13,11 +15,12 @@ int main(){
     
     write(STDOUT_FILENO, "Bienvenue dans le Shell ENSEA.\n",sizeof("Bienvenue dans le Shell ENSEA."));
 // Ici, on affcihe le message en comptant avec sizeof(), car pb avec \0 en fin de chaine, +on met pas le \n dans le sizeof() car il compte pour 1 octet de plus
-    char command_return = ""; // Ajoute une variable correspondant au retour commande, vide en 1ere execution
+    char command_return[50] = "\0"; // Ajoute une variable correspondant au retour commande, vide en 1ere execution
     write(STDOUT_FILENO, "Pour quitter, tapez 'exit'.\n",sizeof("Pour quitter, tapez 'exit'."));
     while(1){
-        char temp = strncat(command_return, "enseash %"); //On créer une variable temporaire pour contenir le retour commande et enseash%
-        write(STDOUT_FILENO,temp,sizeof(temp));
+        char temp[100];
+        temp = strncat(command_return, "enseash %", sizeof(temp); //On créer une variable temporaire pour contenir le retour commande et enseash%
+        write(STDOUT_FILENO, temp, strlen(temp));
 // PAs besoin de retour a la ligne, comme dans le shell l'utilisateur tape sur la meme ligne 
 
         char tab[TAILLE_TABLEAU]; // creation du tableau de 256 octets dans lequel l'utilisateur ecrit 
@@ -47,11 +50,23 @@ int main(){
      //ON EXECUTE MAINTENANT, POUR EVITER QUE LE SHELL SAUTE IL FAU TUN FILS 
         
         pid_t pid = fork(); // pid_t pour le pid au lieu de juste mettre int 
-        
+
+        void affichage_exec (int status, char *buf, double duree_exec, size_t size) {
+            if (WIFEXITED(status)) {
+                snprintf(buf, size, "[exit:%d|%.3fms]", WEXITSTATUS(status), duree_exec * 1000);  //cas normal, on affiche le code de retour et la durée d'exécution en millisecondes
+            } else if (WIFSIGNALED(status)) {
+                snprintf(buf, size, "[sign:%d|%.3fms]", WTERMSIG(status), duree_exec * 1000);  // cas anormal, on affiche le signal qui a provoqué la terminaison et la durée d'exécution en millisecondes
+            } else {
+                buf[0] = '\0'; // Si le processus n'a pas terminé normalement, on met une chaîne vide
+            }
+        }
+
+        int start, end;
         clock_gettime(CLOCK_MONOTONIC, &start); // demarre un timer après la création du processus fils
 
         int status;
         waitpid(pid_t, &status, 0); 
+        
 
 
         if (pid == 0){
@@ -71,12 +86,7 @@ int main(){
         clock_gettime(CLOCK_MONOTONIC, &end); // arrete le timer après la fin du processus fils
         double duree_exec = (end.tv_nsec - start.tv_nsec) / 1e9; // calcule la durée d'exécution en millisecondes
 
-        if (WIFEXITED(status)){
-            command_return = "[exit:" + WEXITSTATUS(status) +" | "+ std::to_string(duree_exec) + "ms]"; // chaine de caractères retour commande si process fini normalement
-        }
-        elif (WIFSIGNALED(status)){
-            command_return = "[signal:" + WTERMSIG(status) +" | "+ std::to_string(duree_exec) + "ms]"; // chaine de caractères retour commande si erreur
-        }
+        command_return = affichage_exec(status, command_return, duree_exec, sizeof(command_return)); // chaine de caractères retour commande 
 
     }
     return 0;
