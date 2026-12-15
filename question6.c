@@ -45,21 +45,29 @@ int main(){
 
         char *tabcomplex;
         char *complex =strtok_r(tab, " ", &tabcomplex);
-        
-        while (complex!= NULL){
-            write(STDOUT_FILENO,complex, strlen(complex));
-            write(STDOUT_FILENO,"\n", 1);
-            complex = strtok_r(NULL, " ", &tabcomplex);
+        // on creer complex pointeur vers le premier mot de tab
+        // ensuite tabcomplex va pointer sur le reste
+        int i = 0;
+        char *command[10];
+
+
+        while (complex!= NULL){//on vide a chaque fois complex, null quand plus rien dans tabcomplex 
+            //write(STDOUT_FILENO,complex, strlen(complex));
+            //write(STDOUT_FILENO,"\n", 1);
+            command[i] = complex; 
+            i+=1;
+            complex = strtok_r(NULL, " ", &tabcomplex);//NULL pour vider tabcomplex 
         }
-        
+
+        command[i] = NULL; // on met NULL, pour la fin du tab      
         
 
         
-
+/*
         char *command[10]; // on met la commande dans un pointeur pour pouvoir l'utiliser dans execvp
         command[0] = tab; // on met le pointeur vers le tableau dans le pointeur de pointeursa
         command[1] = NULL; // on met NULL à la fin pour indiquer la fin du tableau
-
+*/
         //write(STDOUT_FILENO, tab, bytesRead); 
     // on affiche ce qu'on tape pour voir si ça marche'
     // avec bytesread pour pas affcihé tout le tab qui lui est pas initialisé et est aléatoire 
