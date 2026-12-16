@@ -168,17 +168,31 @@ Il suffit donc de tester cette valeur, d'afficher le message d'au revoir et de s
 
 ## Question 4 — Affichage du code de retour et des signaux
 
-Partie réalisée par Gabriel BOUDOUX.
+## Objectif 
 
-À compléter.
+Dans la question 4 on cherche à renvoyer automatiquement dans le terminal le status de la commande précédente, après libération du terminal suite à l'exécution normale de la commande ou l'arrêt forcé par un signal.
+
+## Méthode employée 
+
+Pour faire ceci on créé un buffer qui est nommé ici `command_return`, celui ci va être rempli par la fonction `snprintf` qui fonctionne comme un `printf` classique mais écrit dans un buffer donné en paramètre. 
+
+On utilise le fonction `WIFEXITED` qui prend `true` si au moins un des processus fils fini correctement, alors on utilise `WEXITSTATUS` qui nous donne le status final du fils à son arrêt. 
+Dans le cas ou le processus fils se termine de manière anormale, on utilise la fonction `WIFSIGNALED` qui prend alors la valeur `true` puis on utilise `WTERMSIG` qui donne le code du signal de terminaison. 
+On écrit tout dans le buffer qui vient compléter à l'écriture du teminal. 
 
 ---
 
 ## Question 5 — Mesure du temps d'exécution
 
-Partie réalisée par Gabriel BOUDOUX.
+## Objectif 
 
-À compléter.
+Dans cette partie on veut rajouter la durée d'exécution de la tâche précédente dans le terminal.
+
+## Méthode employée 
+
+On utilise la fonction `clock_gettime` pour commencer un timer à la création du processus fils puis on l'arrête après sa mort. En faisant la différence de temps on obtient le temps d'exécution. 
+
+On fait l'affichage par la même méthode que dans la question précédente. 
 
 ---
 
